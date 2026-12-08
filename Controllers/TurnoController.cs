@@ -45,14 +45,12 @@ namespace PolyempaquesOT_API.Controllers
             }
         }
 
-        [HttpPut("{idTurno}")]
+        [HttpPut]
         [EnableCors("AllowOrigin")]
-        public IActionResult Put([FromBody] Turno tur, int idTurno)
+        public IActionResult Put([FromBody] Turno turno)
         {
             try
             {
-                var turno = _context.Turno.FirstOrDefault(t => t.idTurno == idTurno);
-                turno.nombre = tur.nombre;
                 _context.Turno.Update(turno);
                 _context.SaveChanges();
                 return Ok(turno);

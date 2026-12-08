@@ -12,7 +12,6 @@ namespace PolyempaquesOT_API.Models
         public decimal peso { get; set; }
         public int idOperador { get; set; }
         public string? folioExtrusion { get; set; }
-        public int idTurno { get; set; }
         public int idMaquina { get; set; }
         public int idOrdenDeTrabajo { get; set; }
     }

@@ -2,6 +2,9 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using PolyempaquesOT_API.Models;
+using System;
+using System.ComponentModel;
+using System.Security.Permissions;
 
 namespace PolyempaquesOT_API.Controllers
 {
@@ -10,8 +13,19 @@ namespace PolyempaquesOT_API.Controllers
     public class OrdenDeTrabajoController : ControllerBase
     {
         private readonly AppDbContext _context;
-        public OrdenDeTrabajoController(AppDbContext context) {
+        public OrdenDeTrabajoController(AppDbContext context)
+        {
             this._context = context;
+        }
+        public class ArrProductos
+        {
+            public int idProducto { get; set; }
+            public float cantidad { get; set; }
+        }
+        public class OdTyProducto
+        {
+            public virtual OrdenDeTrabajo odt { get; set; }
+            public virtual DetalleOdT dOdT { get; set; }
         }
 
         [HttpGet]
@@ -20,8 +34,41 @@ namespace PolyempaquesOT_API.Controllers
         {
             try
             {
-                var odt = _context.OrdenDeTrabajo;
+                var odt = (from o in _context.OrdenDeTrabajo
+                           join c in _context.Cliente on o.idCliente equals c.idCliente
+                           join e in _context.EstatusProceso on o.idEstatus equals e.idEstatus
+                           select new
+                           {
+                               o.idOrdenDeTrabajo,
+                               o.nombre,
+                               o.fechaOrden,
+                               o.fechaCompromiso,
+                               c.idCliente,
+                               nombreCliente = c.nombre,
+                               c.observacion,
+                               e.idEstatus,
+                               colorEstatus = e.color,
+                               nombreEstatus = e.nombre
+                           }).ToList();
                 return Ok(odt);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpGet]
+        [Route("[action]/{idOrdenDeTrabajo}")]
+        [EnableCors("AllowOrigin")]
+        public IActionResult DetalleOdT(int idOrdenDeTrabajo)
+        {
+            try
+            {
+                var productosOdT = (from dodt in _context.DetalleOdT
+                                    where dodt.idOrdenDeTrabajo == idOrdenDeTrabajo
+                                    select dodt).ToList();
+                return Ok(productosOdT);
             }
             catch (Exception ex)
             {
@@ -31,13 +78,22 @@ namespace PolyempaquesOT_API.Controllers
 
         [HttpPost]
         [EnableCors("AllowOrigin")]
-        public IActionResult Post([FromBody] OrdenDeTrabajo odt)
+        public IActionResult Post([FromBody] OdTyProducto odtp)
         {
             try
             {
-                _context.OrdenDeTrabajo.Add(odt);
+                OrdenDeTrabajo ordenDeTrabajo = new OrdenDeTrabajo();
+                ordenDeTrabajo = odtp.odt;
+                _context.OrdenDeTrabajo.Add(ordenDeTrabajo);
                 _context.SaveChanges();
-                return Ok(odt);
+
+                DetalleOdT detalleOdT = new DetalleOdT();
+                detalleOdT = odtp.dOdT;
+                detalleOdT.idOrdenDeTrabajo = ordenDeTrabajo.idOrdenDeTrabajo;
+                _context.DetalleOdT.Add(detalleOdT);
+                _context.SaveChanges();
+
+                return Ok(odtp);
             }
             catch (Exception ex)
             {
@@ -45,22 +101,15 @@ namespace PolyempaquesOT_API.Controllers
             }
         }
 
-        [HttpPut("{idOrdenDeTrabajo}")]
+        [HttpPut]
         [EnableCors("AllowOrigin")]
-        public IActionResult Put([FromBody] OrdenDeTrabajo odt, int idOrdenDeTrabajo)
+        public IActionResult Put([FromBody] OrdenDeTrabajo odt)
         {
             try
             {
-                var orden = _context.OrdenDeTrabajo.FirstOrDefault(o => o.idOrdenDeTrabajo == idOrdenDeTrabajo);
-                orden.cantidad = odt.cantidad;
-                orden.idProducto = odt.idProducto;
-                orden.fechaOrden = odt.fechaOrden;
-                orden.fechaCompromiso = odt.fechaCompromiso;
-                orden.idCliente = odt.idCliente;
-                orden.idEstatus = odt.idEstatus;
-                _context.OrdenDeTrabajo.Update(orden);
+                _context.OrdenDeTrabajo.Update(odt);
                 _context.SaveChanges();
-                return Ok(orden);
+                return Ok(odt);
             }
             catch (Exception ex)
             {

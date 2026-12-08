@@ -22,7 +22,7 @@ namespace PolyempaquesOT_API.Controllers
             try
             {
                 var productos= (from p in _context.Producto
-                                join tp in _context.TipoProducto on p.idTipo equals tp.idTipoProducto
+                                join tp in _context.TipoProducto on p.idTipoProducto equals tp.idTipoProducto
                                 select new {
                                     p.idProducto,
                                     p.nombre,
@@ -33,11 +33,10 @@ namespace PolyempaquesOT_API.Controllers
                                     p.calibre,
                                     p.color,
                                     p.densidad,
-                                    p.idTipo,
                                     p.tratado,
                                     p.aditivo,
-                                    tp.idTipoProducto,
-                                    tipoProducto = tp.nombre,
+                                    p.idTipoProducto,
+                                    nombreTipoProducto = tp.nombre
                                 }).ToList();
 
                 return Ok(productos);
@@ -64,28 +63,15 @@ namespace PolyempaquesOT_API.Controllers
             }
         }
 
-        [HttpPut("{idProducto}")]
+        [HttpPut]
         [EnableCors("AllowOrigin")]
-        public IActionResult Put([FromBody] Producto prod, int idProducto)
+        public IActionResult Put([FromBody] Producto prod)
         {
             try
             {
-                var producto = _context.Producto.FirstOrDefault(p => p.idProducto == idProducto);
-                producto.precio = prod.precio;
-                producto.bar = prod.bar;
-                producto.nombre = prod.nombre;
-                prod.medida = prod.medida;
-                prod.presentacion = prod.presentacion;
-                prod.calibre = prod.calibre;
-                prod.densidad = prod.densidad;
-                prod.aditivo = prod.aditivo;
-                prod.color = prod.color;
-                producto.idTipo = prod.idTipo;
-                producto.medida = producto.medida;
-                producto.tratado = prod.tratado;
-                _context.Producto.Update(producto);
+                _context.Producto.Update(prod);
                 _context.SaveChanges();
-                return Ok(producto);
+                return Ok(prod);
             }
             catch (Exception ex)
             {

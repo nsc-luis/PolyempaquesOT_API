@@ -21,5 +21,6 @@ namespace PolyempaquesOT_API
         public Microsoft.EntityFrameworkCore.DbSet<TipoProducto> TipoProducto { get; set; }
         public Microsoft.EntityFrameworkCore.DbSet<Turno> Turno { get; set; }
         public Microsoft.EntityFrameworkCore.DbSet<OrdenDeCompra> OrdenDeCompra { get; set; }
+        public Microsoft.EntityFrameworkCore.DbSet<DetalleOdT> DetalleOdT { get; set; }
     }
 }

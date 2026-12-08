@@ -53,15 +53,12 @@ namespace PolyempaquesOT_API.Controllers
             }
         }
 
-        [HttpPut("{idOperador}")]
+        [HttpPut]
         [EnableCors("AllowOrigin")]
-        public IActionResult Put([FromBody] Operador op, int idOperador)
+        public IActionResult Put([FromBody] Operador operador)
         {
             try
             {
-                var operador = _context.Operador.FirstOrDefault(o => o.idOperador == idOperador);
-                operador.idTurno = op.idTurno;
-                operador.nombre = op.nombre;
                 _context.Operador.Update(operador);
                 _context.SaveChanges();
                 return Ok(operador);

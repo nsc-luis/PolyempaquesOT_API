@@ -8,14 +8,10 @@ namespace PolyempaquesOT_API.Models
     {
         [Key]
         public int idOrdenDeTrabajo { get; set; }
+        public string? nombre { get; set; }
         public int idCliente { get; set; }
-        public int idProducto { get; set; }
-        [Precision(10, 2)]
-        public  decimal cantidad { get; set; }
-        [NotMapped]
-        public DateOnly fechaOrden { get; set; }
-        [NotMapped] 
-        public DateOnly? fechaCompromiso { get; set; }
+        public DateTime? fechaOrden { get; set; }
+        public DateTime? fechaCompromiso { get; set; }
         public int idEstatus { get; set; }
     }
 }

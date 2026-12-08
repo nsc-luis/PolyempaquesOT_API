@@ -8,7 +8,7 @@ namespace PolyempaquesOT_API.Models
         [Key]
         public int idProducto { get; set; }
         public string? nombre { get; set; }
-        public int idTipo { get; set; }
+        public int idTipoProducto { get; set; }
         public string? color { get; set; }
         public string? medida { get; set; }
         [Precision(10, 2)]
